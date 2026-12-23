@@ -1,0 +1,368 @@
+/** Student-facing MakeCode actor and opt-in guarded motor adapter. */
+enum ZumoRLFault {
+    //% block="none"
+    None = 0,
+    //% block="self test or model"
+    BadModel = 1,
+    //% block="fixture or deployment disabled"
+    Disabled = 2,
+    //% block="floor configuration or calibration"
+    Calibration = 3,
+    //% block="invalid observation"
+    Observation = 4,
+    //% block="white border"
+    Border = 5,
+    //% block="stop button"
+    Button = 6,
+    //% block="control timeout"
+    Timeout = 7,
+    //% block="wrong actor input count"
+    InputCount = 8,
+    //% block="manual stop"
+    Stopped = 9,
+    //% block="insufficient heap headroom"
+    Memory = 10,
+    //% block="stress test or timing"
+    Timing = 11
+}
+
+namespace zumo {
+    let rlVerified = false;
+    let rlStressPassed = false;
+    let rlHeapFree = -1;
+    let rlHeapLargest = -1;
+    let rlHeapMinimumObserved = -1;
+    let rlMaxInferenceUs = 0;
+    let rlArmedState = false;
+    let rlBusy = false;
+    let rlWatchdogStarted = false;
+    let rlConfigured = false;
+    let rlWhiteLow = true;
+    let rlReverseOrder = false;
+    let rlMaxPercent = 25;
+    let rlWhiteThreshold = 65;
+    let rlFaultState = ZumoRLFault.None;
+    let rlLastStep = 0;
+    let rlPrevLeft = 0;
+    let rlPrevRight = 0;
+    // Preallocated once when RL controller is used. Five calibrated QTR channels.
+    const rlFloor = [0, 0, 0, 0, 0];
+
+    /**
+     * Inference self-test. This block NEVER commands either motor.
+     * Keep motors disabled/lift wheel tracks when testing new firmware.
+     */
+    //% blockId=zumo_rl_selftest block="RL initialize and verify actor"
+    //% subcategory="Reinforcement Learning" weight=100
+    export function rlInitialize(): boolean {
+        if (rlArmedState || rlBusy) return false;
+        rlStressPassed = false;
+        rlVerified = zumoRLCore.selfTest();
+        rlFaultState = rlVerified ? ZumoRLFault.None : ZumoRLFault.BadModel;
+        return rlVerified;
+    }
+
+    //% blockId=zumo_rl_inputs block="RL actor input count"
+    //% subcategory="Reinforcement Learning" weight=85
+    export function rlInputCount(): number { return zumoRLCore.inputs(); }
+
+    //% blockId=zumo_rl_payload block="RL packed static payload bytes"
+    //% subcategory="Reinforcement Learning" weight=70
+    export function rlStaticBytes(): number { return zumoRLCore.staticBytes(); }
+
+    //% blockId=zumo_rl_scratch block="RL activation buffer bytes"
+    //% subcategory="Reinforcement Learning" weight=69
+    export function rlScratchBytes(): number { return zumoRLCore.scratchBytes(); }
+
+    //% blockId=zumo_rl_time block="RL last inference time (microseconds)"
+    //% subcategory="Reinforcement Learning" weight=68
+    export function rlInferenceMicros(): number { return zumoRLCore.inferenceUs(); }
+
+    /** Snapshot managed heap AFTER a collection, only while disarmed. */
+    function probeMemory(): boolean {
+        control.gc();
+        const stats = control.gcStats();
+        if (!stats) {
+            rlHeapFree = -1;
+            rlHeapLargest = -1;
+            rlHeapMinimumObserved = -1;
+            return false;
+        }
+        rlHeapFree = stats.lastFreeBytes;
+        rlHeapLargest = stats.lastMaxBlockBytes;
+        rlHeapMinimumObserved = stats.minFreeBytes;
+        // Conservative margin for fibers, sensors, UI and transient allocations.
+        // GC pool stats do not account for all native stack/C++ memory.
+        return rlHeapFree >= 4096 && rlHeapLargest >= 1024;
+    }
+
+    //% blockId=zumo_rl_ram block="RL board RAM size (bytes)"
+    //% subcategory="Reinforcement Learning" weight=67
+    export function rlBoardRAMBytes(): number { return control.ramSize(); }
+
+    //% blockId=zumo_rl_heap_check block="RL check heap headroom (disarmed)"
+    //% subcategory="Reinforcement Learning" weight=66
+    export function rlCheckMemory(): boolean {
+        if (rlArmedState || rlBusy) return false;
+        return probeMemory();
+    }
+
+    //% blockId=zumo_rl_heap_free block="RL last free managed heap (bytes)"
+    //% subcategory="Reinforcement Learning" weight=65
+    export function rlFreeHeapBytes(): number { return rlHeapFree; }
+
+    //% blockId=zumo_rl_heap_largest block="RL largest free heap block (bytes)"
+    //% subcategory="Reinforcement Learning" weight=64
+    export function rlLargestHeapBlockBytes(): number { return rlHeapLargest; }
+
+    //% blockId=zumo_rl_heap_min block="RL GC minimum observed free heap (bytes)"
+    //% subcategory="Reinforcement Learning" weight=63
+    export function rlMinObservedHeapBytes(): number { return rlHeapMinimumObserved; }
+
+    //% blockId=zumo_rl_worst_time block="RL stress test worst inference (microseconds)"
+    //% subcategory="Reinforcement Learning" weight=62
+    export function rlWorstInferenceMicros(): number { return rlMaxInferenceUs; }
+
+    /**
+     * Run repeated forward passes, check timing and heap margin. Does not
+     * command motors. Must pass on the real board before arming.
+     */
+    //% blockId=zumo_rl_stress block="RL motor-disabled stress test $repeats inferences"
+    //% repeats.defl=500 repeats.min=100 repeats.max=5000
+    //% subcategory="Reinforcement Learning" weight=99
+    export function rlStressTest(repeats: number): boolean {
+        if (!rlVerified || rlArmedState || rlBusy ||
+            !(repeats >= 100 && repeats <= 5000)) return false;
+        rlStressPassed = false;
+        rlBusy = true;
+        repeats = Math.floor(repeats);
+        rlMaxInferenceUs = 0;
+        // First collect after initialization, then repeat with bounded inputs.
+        if (!probeMemory()) {
+            rlFaultState = ZumoRLFault.Memory; rlBusy = false; return false;
+        }
+        for (let k = 0; k < repeats; k++) {
+            for (let i = 0; i < zumoRLCore.inputs(); i++) {
+                let value = (k + i) % 2 == 0 ? 0 : 16384;
+                if (i >= 6 && value == 0) value = -16384;
+                zumoRLCore.setQ14(i, value);
+            }
+            if (!zumoRLCore.predict()) {
+                rlFaultState = ZumoRLFault.BadModel; rlBusy = false; return false;
+            }
+            rlMaxInferenceUs = Math.max(rlMaxInferenceUs, zumoRLCore.inferenceUs());
+            if ((k % 20) == 19) pause(1);
+        }
+        zumoRLCore.reset();
+        const memoryOK = probeMemory();
+        // 50 ms inference headroom target for 100 ms simulator control interval.
+        rlStressPassed = memoryOK && rlMaxInferenceUs <= 50000;
+        rlFaultState = rlStressPassed ? ZumoRLFault.None :
+            (memoryOK ? ZumoRLFault.Timing : ZumoRLFault.Memory);
+        rlBusy = false;
+        return rlStressPassed;
+    }
+
+    /** Set a zero-based normalized observation for inference-only experiments. */
+    //% blockId=zumo_rl_set_obs block="RL set observation index $index to $value"
+    //% index.min=0 index.max=9 value.min=-1 value.max=1
+    //% subcategory="Reinforcement Learning" weight=82
+    export function rlSetObservation(index: number, value: number): boolean {
+        if (!rlVerified || rlArmedState || rlBusy) return false;
+        return zumoRLCore.setNormalized(index, value);
+    }
+
+    /** Run a forward pass without motor commands. */
+    //% blockId=zumo_rl_predict block="RL predict (motors disabled)"
+    //% subcategory="Reinforcement Learning" weight=81
+    export function rlPredict(): boolean {
+        if (!rlVerified || rlArmedState || rlBusy) return false;
+        return zumoRLCore.predict();
+    }
+
+    /** Read last actor output as percent, before the hardware speed cap. */
+    //% blockId=zumo_rl_output block="RL actor output for %motor (percent)"
+    //% subcategory="Reinforcement Learning" weight=80
+    export function rlOutput(motor: ZumoMotor): number {
+        if (motor != ZumoMotor.left && motor != ZumoMotor.right) return 0;
+        return zumoRLCore.outputQ14(motor) * 100 / 16384;
+    }
+
+    /** Configure sensor polarity and physical orientation AFTER QTR calibration. */
+    //% blockId=zumo_rl_floor_config block="RL floor: white reads low $whiteReadsLow | reverse left/right $reverseOrder | border threshold $threshold percent"
+    //% whiteReadsLow.defl=true reverseOrder.defl=false threshold.defl=65 threshold.min=30 threshold.max=95
+    //% subcategory="Reinforcement Learning" weight=97
+    export function rlConfigureFloor(whiteReadsLow: boolean, reverseOrder: boolean, threshold: number): boolean {
+        if (rlArmedState || rlBusy || !(threshold >= 30 && threshold <= 95)) return false;
+        rlWhiteLow = whiteReadsLow;
+        rlReverseOrder = reverseOrder;
+        rlWhiteThreshold = threshold;
+        rlConfigured = true;
+        return true;
+    }
+
+    /** Limit hardware motor requests. Default 25%; increase only after safe tests. */
+    //% blockId=zumo_rl_max_motor block="RL maximum motor speed $percent percent"
+    //% percent.min=1 percent.max=100 percent.defl=25
+    //% subcategory="Reinforcement Learning" weight=96
+    export function rlSetMaxMotorSpeed(percent: number): boolean {
+        if (rlArmedState || rlBusy || !(percent >= 1 && percent <= 100)) return false;
+        rlMaxPercent = Math.floor(percent);
+        return true;
+    }
+
+    function whiteLevel(index: number): number {
+        const v = rlFloor[index] / 1000;
+        return rlWhiteLow ? 1 - v : v;
+    }
+
+    function whiteDetected(): boolean {
+        for (let i = 0; i < 5; i++) {
+            if (whiteLevel(i) * 100 >= rlWhiteThreshold) return true;
+        }
+        return false;
+    }
+
+    function stopWithFault(fault: ZumoRLFault): void {
+        rlArmedState = false;
+        rlFaultState = fault;
+        rlPrevLeft = 0;
+        rlPrevRight = 0;
+        stopMotor(ZumoMotor.All);
+    }
+
+    function watchdog(): void {
+        // Cooperative software monitor, not a hardware watchdog. Runs only
+        // after explicit arming; no automatic motor movement.
+        while (true) {
+            pause(10);
+            if (rlArmedState) {
+                if (getZumoButtonState()) stopWithFault(ZumoRLFault.Button);
+                else if (control.millis() - rlLastStep > 250)
+                    stopWithFault(ZumoRLFault.Timeout);
+                else if (!rlBusy) {
+                    // Separate boundary check between actor steps. Same QTR
+                    // storage and sensor pins; do not use manual QTR reads while armed.
+                    rlBusy = true;
+                    if (!readRLCalibratedInto(rlFloor))
+                        stopWithFault(ZumoRLFault.Calibration);
+                    else if (whiteDetected()) stopWithFault(ZumoRLFault.Border);
+                    rlBusy = false;
+                }
+            }
+        }
+    }
+
+    /** Arm only an explicitly drive-enabled checkpoint; does not start motors. */
+    //% blockId=zumo_rl_arm block="RL arm guarded motor controller"
+    //% subcategory="Reinforcement Learning" weight=94
+    export function rlArm(): boolean {
+        if (rlArmedState || rlBusy) return false;
+        if (!zumoRLModel.canDrive) { rlFaultState = ZumoRLFault.Disabled; return false; }
+        if (!rlVerified) { rlFaultState = ZumoRLFault.BadModel; return false; }
+        if (!rlStressPassed) { rlFaultState = ZumoRLFault.Timing; return false; }
+        if (!probeMemory()) { rlFaultState = ZumoRLFault.Memory; return false; }
+        if (!rlConfigured || !readRLCalibratedInto(rlFloor)) {
+            rlFaultState = ZumoRLFault.Calibration; return false;
+        }
+        if (whiteDetected()) { rlFaultState = ZumoRLFault.Border; return false; }
+        if (getZumoButtonState()) { rlFaultState = ZumoRLFault.Button; return false; }
+        stopMotor(ZumoMotor.All);
+        zumoRLCore.reset();
+        rlPrevLeft = 0;
+        rlPrevRight = 0;
+        rlFaultState = ZumoRLFault.None;
+        rlLastStep = control.millis();
+        rlArmedState = true;
+        if (!rlWatchdogStarted) {
+            rlWatchdogStarted = true;
+            control.runInParallel(watchdog);
+        }
+        return true;
+    }
+
+    function setFloorAndProximity(left: number, front: number, right: number): boolean {
+        return zumoRLCore.setNormalized(0, whiteLevel(rlReverseOrder ? 4 : 0)) &&
+            zumoRLCore.setNormalized(1, whiteLevel(2)) &&
+            zumoRLCore.setNormalized(2, whiteLevel(rlReverseOrder ? 0 : 4)) &&
+            zumoRLCore.setNormalized(3, left) &&
+            zumoRLCore.setNormalized(4, front) &&
+            zumoRLCore.setNormalized(5, right);
+    }
+
+    function drive(n: number, left: number, front: number, right: number,
+        trackLeft: number, trackRight: number): boolean {
+        if (!rlArmedState || rlBusy) return false;
+        if (zumoRLCore.inputs() != n) { stopWithFault(ZumoRLFault.InputCount); return false; }
+        if (control.millis() - rlLastStep > 250) { stopWithFault(ZumoRLFault.Timeout); return false; }
+        if (getZumoButtonState()) { stopWithFault(ZumoRLFault.Button); return false; }
+        rlBusy = true;
+        if (!readRLCalibratedInto(rlFloor)) {
+            stopWithFault(ZumoRLFault.Calibration); rlBusy = false; return false;
+        }
+        if (whiteDetected()) {
+            stopWithFault(ZumoRLFault.Border); rlBusy = false; return false;
+        }
+        if (!setFloorAndProximity(left, front, right) ||
+            (n == 10 && (!zumoRLCore.setNormalized(6, trackLeft) ||
+                !zumoRLCore.setNormalized(7, trackRight) ||
+                !zumoRLCore.setQ14(8, rlPrevLeft) ||
+                !zumoRLCore.setQ14(9, rlPrevRight)))) {
+            stopWithFault(ZumoRLFault.Observation); rlBusy = false; return false;
+        }
+        if (!zumoRLCore.predict()) {
+            stopWithFault(ZumoRLFault.BadModel); rlBusy = false; return false;
+        }
+        // Previous commands match simulation: raw actor outputs before clipping
+        // by the hardware speed cap. A fault clears the history.
+        const a = zumoRLCore.outputQ14(0);
+        const b = zumoRLCore.outputQ14(1);
+        if (!rlArmedState || getZumoButtonState()) {
+            stopWithFault(ZumoRLFault.Button); rlBusy = false; return false;
+        }
+        if (control.millis() - rlLastStep > 250) {
+            stopWithFault(ZumoRLFault.Timeout); rlBusy = false; return false;
+        }
+        rlLastStep = control.millis();
+        runMotor(ZumoMotor.left, Math.round(a * rlMaxPercent / 16384));
+        if (rlArmedState) runMotor(ZumoMotor.right, Math.round(b * rlMaxPercent / 16384));
+        if (!rlArmedState) {
+            stopMotor(ZumoMotor.All); rlBusy = false; return false;
+        }
+        rlPrevLeft = a;
+        rlPrevRight = b;
+        rlBusy = false;
+        return true;
+    }
+
+    /** Six-input policy: fresh normalized proximity L/F/R; 0 = none, 1 = near. */
+    //% blockId=zumo_rl_step6 block="RL drive 6 inputs | proximity L $left F $front R $right"
+    //% subcategory="Reinforcement Learning" weight=92
+    export function rlDriveStep6(left: number, front: number, right: number): boolean {
+        return drive(6, left, front, right, 0, 0);
+    }
+
+    /** Ten-input policy adds normalized signed track speed; previous commands are automatic. */
+    //% blockId=zumo_rl_step10 block="RL drive 10 inputs | proximity L $left F $front R $right | track speed L $trackLeft R $trackRight"
+    //% subcategory="Reinforcement Learning" weight=91
+    export function rlDriveStep10(left: number, front: number, right: number,
+        trackLeft: number, trackRight: number): boolean {
+        return drive(10, left, front, right, trackLeft, trackRight);
+    }
+
+    //% blockId=zumo_rl_stop block="RL stop and disarm"
+    //% subcategory="Reinforcement Learning" weight=95
+    export function rlStop(): void { stopWithFault(ZumoRLFault.Stopped); }
+
+    //% blockId=zumo_rl_armed block="RL is armed"
+    //% subcategory="Reinforcement Learning" weight=89
+    export function rlIsArmed(): boolean { return rlArmedState; }
+
+    //% blockId=zumo_rl_fault block="RL last fault code"
+    //% subcategory="Reinforcement Learning" weight=88
+    export function rlFault(): ZumoRLFault { return rlFaultState; }
+
+    //% blockId=zumo_rl_drive_enabled block="RL checkpoint allows motor arming"
+    //% subcategory="Reinforcement Learning" weight=84
+    export function rlDriveEnabled(): boolean { return zumoRLModel.canDrive; }
+}

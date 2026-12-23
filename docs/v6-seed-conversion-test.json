@@ -1,0 +1,45 @@
+{
+  "model": "seed.npz",
+  "dimensions": [
+    6,
+    16,
+    16,
+    2
+  ],
+  "drive_enabled": false,
+  "packed_policy_bytes": 904,
+  "original_float32_parameter_bytes": 1672,
+  "tanh_lut_bytes": 514,
+  "self_test_bytes": 128,
+  "static_payload_bytes": 1546,
+  "mutable_activation_payload_bytes": 80,
+  "worst_case_payload_if_static_copied_to_ram": 1626,
+  "shift_bits": [
+    13,
+    11,
+    13
+  ],
+  "max_accumulator_by_layer": [
+    371353225,
+    270473790,
+    409246557
+  ],
+  "accumulator_limit": 536870911,
+  "float_comparison_vectors": 4096,
+  "max_absolute_output_error": 0.000659063458442688,
+  "mean_absolute_output_error": 0.00012584731213038935,
+  "observation_order": [
+    "floor_left",
+    "floor_center",
+    "floor_right",
+    "ir_left",
+    "ir_front",
+    "ir_right"
+  ],
+  "action_order": [
+    "left_motor",
+    "right_motor"
+  ],
+  "policy_sha256": "199983ff76d1e76100faffa568dbd26b012734804d4b8b92ffab956054cb338f",
+  "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test."
+}

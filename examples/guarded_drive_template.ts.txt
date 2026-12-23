@@ -1,0 +1,26 @@
+// TEMPLATE, not runnable robot firmware until you implement REAL sensors.
+// Export an independently tested policy with --enable-drive.
+// Start with a safe contained arena and wheels raised / low motor power.
+// Call Initialization(Lightype.DIGITAL) while moving the robot by hand over
+// both white and black for 10 seconds, motors stopped.
+// Configure actual polarity and orientation; confirm each floor channel first.
+// Keep proximity/encoder sensor acquisition fresh and within the 100 ms budget.
+//
+// Six-input example (use 10-input version only with measured/validated speeds):
+//
+// zumo.rlStop()
+// zumo.Initialization(Lightype.DIGITAL)
+// zumo.rlConfigureFloor(true, false, 65) // EXAMPLE ONLY: verify polarity/order
+// zumo.rlSetMaxMotorSpeed(25)
+// if (zumo.rlInitialize() && zumo.rlStressTest(500) && zumo.rlArm()) {
+//     forever(function () {
+//         // Replace with calibrated measurements; never substitute dummy zeros.
+//         // let left = readYourLeftProximity()
+//         // let front = readYourFrontProximity()
+//         // let right = readYourRightProximity()
+//         // zumo.rlDriveStep6(left, front, right)
+//         // For 10 inputs: zumo.rlDriveStep10(left,front,right,trackL,trackR)
+//         // Run on a measured 100 ms period including sensor acquisition.
+//     })
+// }
+// This template intentionally contains no executable motor commands.

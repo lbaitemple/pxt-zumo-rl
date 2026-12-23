@@ -1,0 +1,491 @@
+PASS: shipped fixture and saved V6 seed and 10 6/10-input compact networks; invalid shapes and coefficients rejected
+[
+  {
+    "name": "shipped fixture",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "name": "motor-disabled V6 seed",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 6/4/4",
+    "dimensions": [
+      6,
+      4,
+      4,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 136,
+    "original_float32_parameter_bytes": 232,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 128,
+    "static_payload_bytes": 778,
+    "mutable_activation_payload_bytes": 32,
+    "worst_case_payload_if_static_copied_to_ram": 810,
+    "shift_bits": [
+      14,
+      14,
+      14
+    ],
+    "max_accumulator_by_layer": [
+      422956104,
+      282321444,
+      304556670
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.00015047192573547363,
+    "mean_absolute_output_error": 3.422702506483688e-05,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "9103d1e793e4e404fd92b785ebc9db52715c99dc0e7cec18b640c0b2b55539eb",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 6/8/8",
+    "dimensions": [
+      6,
+      8,
+      8,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 328,
+    "original_float32_parameter_bytes": 584,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 128,
+    "static_payload_bytes": 970,
+    "mutable_activation_payload_bytes": 48,
+    "worst_case_payload_if_static_copied_to_ram": 1018,
+    "shift_bits": [
+      14,
+      13,
+      13
+    ],
+    "max_accumulator_by_layer": [
+      455160424,
+      392140935,
+      299107040
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0002910792827606201,
+    "mean_absolute_output_error": 9.024479464514457e-05,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "50c9d01b1eabdf9e238991421c6fa857bab8ab88dd99751d01a9fa326794b422",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 6/16/16",
+    "dimensions": [
+      6,
+      16,
+      16,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 904,
+    "original_float32_parameter_bytes": 1672,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 128,
+    "static_payload_bytes": 1546,
+    "mutable_activation_payload_bytes": 80,
+    "worst_case_payload_if_static_copied_to_ram": 1626,
+    "shift_bits": [
+      13,
+      12,
+      13
+    ],
+    "max_accumulator_by_layer": [
+      336230783,
+      341238095,
+      511169878
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0005091428756713867,
+    "mean_absolute_output_error": 0.0001809327441151254,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "86d4f3facb9da9d846da1fd8a79405bf82b995f292c142700cdb0dd5c42b04df",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 6/16/32",
+    "dimensions": [
+      6,
+      16,
+      32,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 1544,
+    "original_float32_parameter_bytes": 2888,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 128,
+    "static_payload_bytes": 2186,
+    "mutable_activation_payload_bytes": 112,
+    "worst_case_payload_if_static_copied_to_ram": 2298,
+    "shift_bits": [
+      13,
+      12,
+      11
+    ],
+    "max_accumulator_by_layer": [
+      286189508,
+      353360944,
+      291497870
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0007251203060150146,
+    "mean_absolute_output_error": 0.00015644919380974898,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "964dfa956de92efd678aaa1843c67aa530995154dc72d48b13e73fba1a9c0e2b",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 6/32/32",
+    "dimensions": [
+      6,
+      32,
+      32,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 2824,
+    "original_float32_parameter_bytes": 5384,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 128,
+    "static_payload_bytes": 3466,
+    "mutable_activation_payload_bytes": 144,
+    "worst_case_payload_if_static_copied_to_ram": 3610,
+    "shift_bits": [
+      13,
+      11,
+      12
+    ],
+    "max_accumulator_by_layer": [
+      327432722,
+      313236348,
+      420424842
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0008637825958430767,
+    "mean_absolute_output_error": 0.00019585166088020856,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "896939f575d526c1a1dd586fda3aed81c35874a03fea05ec38dced46eafbc1df",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 10/4/4",
+    "dimensions": [
+      10,
+      4,
+      4,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 168,
+    "original_float32_parameter_bytes": 296,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 192,
+    "static_payload_bytes": 874,
+    "mutable_activation_payload_bytes": 40,
+    "worst_case_payload_if_static_copied_to_ram": 914,
+    "shift_bits": [
+      13,
+      14,
+      14
+    ],
+    "max_accumulator_by_layer": [
+      431452646,
+      348388451,
+      281251584
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.00018104910850524902,
+    "mean_absolute_output_error": 5.171332831110931e-05,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right",
+      "estimated_left_track_speed",
+      "estimated_right_track_speed",
+      "previous_left_command",
+      "previous_right_command"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "24a252f5013855b99ca5f436c871e26f5b10e3e8729be63f64bea1038af16374",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 10/8/8",
+    "dimensions": [
+      10,
+      8,
+      8,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 392,
+    "original_float32_parameter_bytes": 712,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 192,
+    "static_payload_bytes": 1098,
+    "mutable_activation_payload_bytes": 56,
+    "worst_case_payload_if_static_copied_to_ram": 1154,
+    "shift_bits": [
+      13,
+      13,
+      14
+    ],
+    "max_accumulator_by_layer": [
+      411538678,
+      338357780,
+      463308792
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0002837628126144409,
+    "mean_absolute_output_error": 6.890854245966693e-05,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right",
+      "estimated_left_track_speed",
+      "estimated_right_track_speed",
+      "previous_left_command",
+      "previous_right_command"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "5f089d90cc68526d40d66bae8a0dc740d635d2809b7149222562e5a3695e6850",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 10/16/16",
+    "dimensions": [
+      10,
+      16,
+      16,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 1032,
+    "original_float32_parameter_bytes": 1928,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 192,
+    "static_payload_bytes": 1738,
+    "mutable_activation_payload_bytes": 88,
+    "worst_case_payload_if_static_copied_to_ram": 1826,
+    "shift_bits": [
+      13,
+      12,
+      13
+    ],
+    "max_accumulator_by_layer": [
+      503172327,
+      300322265,
+      482358581
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0005889981985092163,
+    "mean_absolute_output_error": 0.0001468836541853591,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right",
+      "estimated_left_track_speed",
+      "estimated_right_track_speed",
+      "previous_left_command",
+      "previous_right_command"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "077ab04c6f41a5643aebb813bedcf03a0fb83b6cc7d024c4ed4d142501efd138",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 10/16/32",
+    "dimensions": [
+      10,
+      16,
+      32,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 1672,
+    "original_float32_parameter_bytes": 3144,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 192,
+    "static_payload_bytes": 2378,
+    "mutable_activation_payload_bytes": 120,
+    "worst_case_payload_if_static_copied_to_ram": 2498,
+    "shift_bits": [
+      13,
+      12,
+      11
+    ],
+    "max_accumulator_by_layer": [
+      446255646,
+      365681243,
+      336488808
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0015811026096343994,
+    "mean_absolute_output_error": 0.00027906859772386383,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right",
+      "estimated_left_track_speed",
+      "estimated_right_track_speed",
+      "previous_left_command",
+      "previous_right_command"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "5befe62fab67eb2529603e7eaccc997e9f388144d4c721dc3a331f04d93f2b12",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  },
+  {
+    "model": "host test 10/32/32",
+    "dimensions": [
+      10,
+      32,
+      32,
+      2
+    ],
+    "drive_enabled": true,
+    "packed_policy_bytes": 3080,
+    "original_float32_parameter_bytes": 5896,
+    "tanh_lut_bytes": 514,
+    "self_test_bytes": 192,
+    "static_payload_bytes": 3786,
+    "mutable_activation_payload_bytes": 152,
+    "worst_case_payload_if_static_copied_to_ram": 3938,
+    "shift_bits": [
+      13,
+      11,
+      12
+    ],
+    "max_accumulator_by_layer": [
+      483275130,
+      320518263,
+      468490594
+    ],
+    "accumulator_limit": 536870911,
+    "float_comparison_vectors": 4096,
+    "max_absolute_output_error": 0.0011019855737686157,
+    "mean_absolute_output_error": 0.000201905591421081,
+    "observation_order": [
+      "floor_left",
+      "floor_center",
+      "floor_right",
+      "ir_left",
+      "ir_front",
+      "ir_right",
+      "estimated_left_track_speed",
+      "estimated_right_track_speed",
+      "previous_left_command",
+      "previous_right_command"
+    ],
+    "action_order": [
+      "left_motor",
+      "right_motor"
+    ],
+    "policy_sha256": "bc198ca72646ae49067425bd5fdbd2cc544822125a2c63b6cb87d994a98ca9cb",
+    "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test.",
+    "host": "TypeScript exact vectors, stress, bounds and motor guard PASS"
+  }
+]

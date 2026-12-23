@@ -1,0 +1,8 @@
+; Interface tables: 5/14 (36%)
+; Virtual methods: 0 / 2
+; generated code sizes (bytes): 12088 (incl. 8498 user, 1176 helpers, 214 vtables, 2200 lits); src size 23112
+; assembly: 8201 lines; density: 31.59 bytes/stmt; (269 stmts)
+; total bytes: 189824 (72.4% of 256.0k flash with 72320 free)
+; peep hole pass: 259 instructions removed and 369 updated
+; peep hole pass: 146 instructions removed and 0 updated
+; peep hole pass: 0 instructions removed and 0 updated

@@ -1,0 +1,49 @@
+{
+  "model": "deterministic synthetic fixture (not trained)",
+  "dimensions": [
+    10,
+    8,
+    8,
+    2
+  ],
+  "drive_enabled": false,
+  "packed_policy_bytes": 392,
+  "original_float32_parameter_bytes": 712,
+  "tanh_lut_bytes": 514,
+  "self_test_bytes": 192,
+  "static_payload_bytes": 1098,
+  "mutable_activation_payload_bytes": 56,
+  "worst_case_payload_if_static_copied_to_ram": 1154,
+  "shift_bits": [
+    12,
+    13,
+    12
+  ],
+  "max_accumulator_by_layer": [
+    277217998,
+    486686608,
+    275256486
+  ],
+  "accumulator_limit": 536870911,
+  "float_comparison_vectors": 4096,
+  "max_absolute_output_error": 0.0005930960178375244,
+  "mean_absolute_output_error": 0.00010983383116780487,
+  "observation_order": [
+    "floor_left",
+    "floor_center",
+    "floor_right",
+    "ir_left",
+    "ir_front",
+    "ir_right",
+    "estimated_left_track_speed",
+    "estimated_right_track_speed",
+    "previous_left_command",
+    "previous_right_command"
+  ],
+  "action_order": [
+    "left_motor",
+    "right_motor"
+  ],
+  "policy_sha256": "5bc8a2d1ba64e4e1ac5a3543f8bdf9ca0ebfa6c9ea7e48301df28a98011d463a",
+  "caveat": "Payload bytes only; not measured total PXT flash/RAM. Quantization validation is sampled, not a win-rate or physical test."
+}

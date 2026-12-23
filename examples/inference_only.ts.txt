@@ -1,0 +1,17 @@
+// Paste in a MakeCode Maker project's main.ts after importing this extension.
+// Select SparkFun SAMD21 Dev Breakout. Lift tracks / disconnect motor power.
+// This program never commands a motor. Run on hardware for heap statistics.
+zumo.createI2C(pins.SCL, pins.SDA)
+zumo.init(128, 64)
+zumo.clear()
+let pass = zumo.rlInitialize()
+zumo.writeStringNewLine(pass ? "ACTOR PASS" : "ACTOR FAIL")
+zumo.writeStringNewLine("N:" + zumo.rlInputCount())
+zumo.writeStringNewLine("Static:" + zumo.rlStaticBytes())
+zumo.writeStringNewLine("Scratch:" + zumo.rlScratchBytes())
+if (pass) {
+    let stress = zumo.rlStressTest(500)
+    zumo.writeStringNewLine(stress ? "STRESS PASS" : "STRESS FAIL")
+    zumo.writeStringNewLine("Heap:" + zumo.rlFreeHeapBytes())
+    zumo.writeStringNewLine("us:" + zumo.rlWorstInferenceMicros())
+}

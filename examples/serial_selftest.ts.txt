@@ -1,0 +1,23 @@
+// Motor-disabled SAMD21 diagnostic. Import this extension then paste in main.ts.
+// The bundled UF2 was built from this exact source and the non-trained fixture.
+// Lift tracks and disconnect motor power for all initial tests.
+let initialized = zumo.rlInitialize()
+let stress = false
+if (initialized) stress = zumo.rlStressTest(500)
+zumo.setZumoLED(stress ? ZumoLED.ON : ZumoLED.OFF)
+forever(function () {
+    serial.writeLine("ZUMO RL ACTOR SELF TEST - NO MOTOR COMMANDS")
+    serial.writeLine("actor: " + (initialized ? "PASS" : "FAIL"))
+    serial.writeLine("stress: " + (stress ? "PASS" : "FAIL"))
+    serial.writeLine("inputs: " + zumo.rlInputCount())
+    serial.writeLine("board RAM bytes: " + zumo.rlBoardRAMBytes())
+    serial.writeLine("static actor payload: " + zumo.rlStaticBytes())
+    serial.writeLine("mutable activation payload: " + zumo.rlScratchBytes())
+    serial.writeLine("free managed heap: " + zumo.rlFreeHeapBytes())
+    serial.writeLine("largest free block: " + zumo.rlLargestHeapBlockBytes())
+    serial.writeLine("GC minimum observed free: " + zumo.rlMinObservedHeapBytes())
+    serial.writeLine("worst inference us: " + zumo.rlWorstInferenceMicros())
+    serial.writeLine("fault code: " + zumo.rlFault())
+    serial.writeLine("drive allowed: " + (zumo.rlDriveEnabled() ? "YES" : "NO"))
+    pause(3000)
+})

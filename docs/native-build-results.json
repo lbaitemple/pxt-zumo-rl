@@ -1,0 +1,93 @@
+{
+  "target": "maker",
+  "target_version": "0.15.70",
+  "board": "sparkfun-samd21-dev-breakout",
+  "flash_capacity_bytes": 262144,
+  "test": "native compile/link including actor, guarded motor adapter, QTR calibration, OLED and IMU; synthetic temporary models; no flashing or measured RAM",
+  "results": [
+    {
+      "dimensions": [
+        6,
+        8,
+        8,
+        2
+      ],
+      "native_compiler_flash_bytes": 206984,
+      "native_compiler_flash_free_bytes": 55160,
+      "static_payload_bytes": 970,
+      "mutable_activation_payload_bytes": 48,
+      "uf2_file_bytes": 397824,
+      "status": "PASS"
+    },
+    {
+      "dimensions": [
+        10,
+        4,
+        4,
+        2
+      ],
+      "native_compiler_flash_bytes": 206764,
+      "native_compiler_flash_free_bytes": 55380,
+      "static_payload_bytes": 874,
+      "mutable_activation_payload_bytes": 40,
+      "uf2_file_bytes": 397312,
+      "status": "PASS"
+    },
+    {
+      "dimensions": [
+        10,
+        8,
+        8,
+        2
+      ],
+      "native_compiler_flash_bytes": 207228,
+      "native_compiler_flash_free_bytes": 54916,
+      "static_payload_bytes": 1098,
+      "mutable_activation_payload_bytes": 56,
+      "uf2_file_bytes": 398336,
+      "status": "PASS"
+    },
+    {
+      "dimensions": [
+        10,
+        16,
+        16,
+        2
+      ],
+      "native_compiler_flash_bytes": 208524,
+      "native_compiler_flash_free_bytes": 53620,
+      "static_payload_bytes": 1738,
+      "mutable_activation_payload_bytes": 88,
+      "uf2_file_bytes": 400896,
+      "status": "PASS"
+    },
+    {
+      "dimensions": [
+        10,
+        16,
+        32,
+        2
+      ],
+      "native_compiler_flash_bytes": 209808,
+      "native_compiler_flash_free_bytes": 52336,
+      "static_payload_bytes": 2378,
+      "mutable_activation_payload_bytes": 120,
+      "uf2_file_bytes": 403456,
+      "status": "PASS"
+    },
+    {
+      "dimensions": [
+        10,
+        32,
+        32,
+        2
+      ],
+      "native_compiler_flash_bytes": 212588,
+      "native_compiler_flash_free_bytes": 49556,
+      "static_payload_bytes": 3786,
+      "mutable_activation_payload_bytes": 152,
+      "uf2_file_bytes": 409088,
+      "status": "PASS"
+    }
+  ]
+}
