@@ -18,7 +18,8 @@
         "math.ts",
         "rlWeights.ts",
         "rlActor.ts",
-        "rlController.ts"
+        "rlController.ts",
+        "tutorial-info-cache.json"
     ],
     "testFiles": [],
     "public": true,
