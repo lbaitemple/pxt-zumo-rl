@@ -258,7 +258,7 @@ namespace zumo {
     //% subcategory="Reinforcement Learning" weight=94
     export function rlArm(): boolean {
         if (rlArmedState || rlBusy) return false;
-        if (!zumoRLCore.canDrive()) { rlFaultState = ZumoRLFault.Disabled; return false; }
+        if (!zumoRLModel.canDrive) { rlFaultState = ZumoRLFault.Disabled; return false; }
         if (!rlVerified) { rlFaultState = ZumoRLFault.BadModel; return false; }
         if (!rlStressPassed) { rlFaultState = ZumoRLFault.Timing; return false; }
         if (!probeMemory()) { rlFaultState = ZumoRLFault.Memory; return false; }
@@ -364,33 +364,5 @@ namespace zumo {
 
     //% blockId=zumo_rl_drive_enabled block="RL checkpoint allows motor arming"
     //% subcategory="Reinforcement Learning" weight=84
-    export function rlDriveEnabled(): boolean { return zumoRLCore.canDrive(); }
-    // Internal serial loader interlock. Beginning an upload always disarms;
-    // verification and stress flags must be renewed for the new actor.
-    export function rlBeginRuntimeUpload(bytes: number): boolean {
-        if (rlBusy || bytes < 14 || bytes > 3286 || bytes != Math.floor(bytes)) return false;
-        rlStop();
-        rlVerified = false;
-        rlStressPassed = false;
-        rlBusy = true;
-        if (!probeMemory() || rlHeapFree < bytes + 4608 || rlHeapLargest < bytes + 64) {
-            rlFaultState = ZumoRLFault.Memory; rlBusy = false; return false;
-        }
-        return true;
-    }
-
-    export function rlAbortRuntimeUpload(): void {
-        rlVerified = false; rlStressPassed = false;
-        rlBusy = false;
-        rlFaultState = ZumoRLFault.BadModel;
-    }
-
-    export function rlFinishRuntimeUpload(packet: Buffer): boolean {
-        if (!rlBusy) return false;
-        rlVerified = zumoRLCore.installPacket(packet);
-        rlStressPassed = false;
-        rlBusy = false;
-        rlFaultState = rlVerified ? ZumoRLFault.None : ZumoRLFault.BadModel;
-        return rlVerified;
-    }
+    export function rlDriveEnabled(): boolean { return zumoRLModel.canDrive; }
 }
