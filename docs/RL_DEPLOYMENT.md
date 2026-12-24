@@ -1,6 +1,8 @@
 # Deploying a PPO actor on the Zumo SAMD21
 **Experimental v0.1.0 • MakeCode Maker v0.15.70 • SparkFun SAMD21 Dev Breakout**
 
+> For the newer runtime-loading workflow, see [Runtime model loading](RUNTIME_LOADING.md). This guide covers the original compile-time deployment.
+
 ## Start here
 
 This is a standalone overlay of the existing `lbaitemple/pxt-samd21-zumo`

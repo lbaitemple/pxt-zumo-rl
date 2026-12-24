@@ -1,0 +1,14 @@
+Source base: lbaitemple/pxt-zumo-rl dbbd77da19f36fb319a368d220b94a7f49860b4d
+Target: Maker 0.15.80; PXT 13.3.3; SparkFun SAMD21 Dev Breakout.
+Native compile/link: PASS.
+Full compile-only harness incl. RL controller, serial loader, QTR, OLED, IMU:
+218048 bytes flash, 44096 bytes free (compiler report).
+Motor-disabled diagnostic (examples/runtime_loader.ts.txt):
+197836 bytes flash, 64308 bytes free (compiler report).
+This is native compilation, not a physical test; no total RAM measurement.
+Host checks: original fixture, V6 seed, 10 compact network configurations: PASS.
+Runtime checks: 20 Python/browser-generated packet transfers in mocked serial
+service, corrupt CRC, invalid reference vector, timeout, memory rejection and
+motor disarm: PASS.
+Browser JS NPZ parser/quantizer executed via Node DecompressionStream; no
+physical USB-UART connection or browser serial permissions tested.

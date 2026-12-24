@@ -1,0 +1,7 @@
+// MOTOR-DISABLED runtime loader diagnostic. Do not add an auto-arm loop.
+zumo.rlStop()
+zumo.rlInitialize()
+zumo.rlStartWeightLoader()
+forever(function () {
+    pause(100)
+})

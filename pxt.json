@@ -1,6 +1,6 @@
 {
     "name": "pxt-samd21-zumo-rl",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "description": "Zumo SAMD21 MakeCode extension with compact fixed-point PPO actor inference",
     "dependencies": {
         "sparkfun-samd21-dev-breakout": "*"
@@ -19,6 +19,7 @@
         "rlWeights.ts",
         "rlActor.ts",
         "rlController.ts",
+        "rlSerial.ts",
         "tutorial-info-cache.json"
     ],
     "testFiles": [],

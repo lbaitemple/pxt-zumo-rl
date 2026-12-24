@@ -17,16 +17,18 @@ from export_makecode import export, fixture, validate, quantize
 
 PRELUDE = r"""
 import assert from "node:assert/strict";
-enum NumberFormat { Int16LE, Int32LE }
+enum NumberFormat { Int16LE, Int32LE, UInt8LE }
 class TestBuffer {
     bytes: any;
     constructor(data: any) { this.bytes = data; }
     get length() { return this.bytes.length; }
     getNumber(fmt: NumberFormat, off: number) {
+        if (fmt === NumberFormat.UInt8LE) return this.bytes.readUInt8(off);
         return fmt === NumberFormat.Int16LE ? this.bytes.readInt16LE(off) : this.bytes.readInt32LE(off);
     }
     setNumber(fmt: NumberFormat, off: number, v: number) {
-        if (fmt === NumberFormat.Int16LE) this.bytes.writeInt16LE(v, off);
+        if (fmt === NumberFormat.UInt8LE) this.bytes.writeUInt8(v, off);
+        else if (fmt === NumberFormat.Int16LE) this.bytes.writeInt16LE(v, off);
         else this.bytes.writeInt32LE(v, off);
     }
 }
