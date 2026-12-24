@@ -19,7 +19,8 @@
         "rlWeights.ts",
         "rlActor.ts",
         "rlController.ts",
-        "rlSerial.ts"
+        "rlSerial.ts",
+        "tutorial-info-cache.json"
     ],
     "testFiles": [],
     "public": true,
