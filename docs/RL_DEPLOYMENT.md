@@ -1,4 +1,6 @@
 # Deploying a PPO actor on the Zumo SAMD21
+
+> **Historical v0.1 documentation/firmware.** For the new v0.2 paste workflow, see [the repository README](../README.md). Earlier native builds do not validate the new source.
 **Experimental v0.1.0 • MakeCode Maker v0.15.70 • SparkFun SAMD21 Dev Breakout**
 
 ## Start here

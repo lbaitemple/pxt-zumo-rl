@@ -1,4 +1,6 @@
 # Runtime PPO weight loader — v0.1.0 runtime update
+
+> **Historical v0.1 documentation/firmware.** For the new v0.2 paste workflow, see [the repository README](../README.md). Earlier native builds do not validate the new source.
 Built from lbaitemple/pxt-zumo-rl main commit dbbd77da19f36fb319a368d220b94a7f49860b4d.
 No GitHub changes made. Existing compiled models and APIs are retained.
 

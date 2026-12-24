@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zumo RL · MakeCode Weight Converter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="brand">ZUMO <span>RL</span></div><nav><a href="../">Repository guide</a> <a href="https://maker.makecode.com/" target="_blank" rel="noopener">Open MakeCode Maker ↗</a></nav></header>
+<main>
+  <div class="intro"><div><h1>MakeCode Weight Converter</h1><p>Turn a trained PPO actor into a single text value for the Zumo RL initialization block. Files are processed privately in your browser.</p></div><span class="local">No USB connection required</span></div>
+  <section class="panel">
+    <h2>1. Select an actor file</h2>
+    <div class="upload"><label for="file">Choose weights (.npz, .json or .rlw)</label><input id="file" type="file" accept=".npz,.json,.rlw"><button id="demo" class="secondary">Try 8-input demo</button></div>
+    <p class="help">NPZ/JSON must contain W0, b0, W1, b1, W2, b2. Use input-major matrices, two tanh hidden layers and two tanh motor outputs.</p>
+    <label class="permission"><input type="checkbox" id="drive" disabled><span><strong>Allow guarded motor arming</strong><small>Only for a trained policy you independently validated. Leave unchecked for simulator tests. Demo and motor-disabled RLW files cannot enable drive here.</small></span></label>
+    <p id="status" role="status" aria-live="polite">Choose a file or try the synthetic demo.</p>
+  </section>
+  <div class="result-grid">
+  <section class="panel">
+    <h2>2. Validate the model</h2>
+    <div id="architecture" class="topology" aria-label="Network architecture"><span>—</span><span>—</span><span>—</span><span>2</span></div>
+    <div class="topologyLabels"><span>Inputs</span><span>Hidden 1</span><span>Hidden 2</span><span>Motors</span></div>
+    <dl id="stats"><div><dt>Parameters</dt><dd>—</dd></div><div><dt>Packet size</dt><dd>—</dd></div><div><dt>Sampled max error</dt><dd>—</dd></div><div><dt>Motor permission</dt><dd>Blocked</dd></div></dl>
+    <h3>Expected observation vector</h3><ol id="observations"><li>Load an actor to see its input profile.</li></ol>
+  </section>
+  <section class="panel">
+    <h2>3. Copy for MakeCode</h2>
+    <label class="field-label" for="output">Packed policy text</label>
+    <textarea id="output" readonly spellcheck="false" placeholder="Your converted hexadecimal policy will appear here."></textarea>
+    <div class="actions"><button id="copy" disabled>Copy weights</button><button id="download" class="secondary" disabled>Save text</button></div>
+    <p id="copy-status" class="help" role="status"></p>
+    <div class="block-example"><strong>on start</strong><div class="block">RL initialize actor from text <span>paste weights here</span></div></div>
+    <p class="help">Paste without quotation marks or line breaks into the block's text field. MakeCode rebuilds the program when the text changes.</p>
+  </section>
+  </div>
+  <section class="panel workflow"><h2>4. Test in MakeCode</h2><ol><li>Import <code>https://github.com/lbaitemple/pxt-zumo-rl</code> as an extension in MakeCode Maker after the repository update is uploaded.</li><li>In <strong>on start</strong>, initialize from the copied text; check that the block returns true.</li><li>Create a numeric observation array, then use <strong>RL predict from observation array (motors disabled)</strong>.</li><li>Read the left and right actor outputs (−1 to +1). Use manual sensor vectors in the simulator; real movement requires verified hardware and a guarded controller.</li></ol><p class="help">The converter validates quantization on 4,096 sample vectors when the original floating-point parameters are available. This does not establish a winning rate or hardware compatibility.</p></section>
+</main>
+<footer><a href="../loader/">Previous USB–UART loader</a> · <a href="../docs/RL_DEPLOYMENT.md">Deployment reference</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>

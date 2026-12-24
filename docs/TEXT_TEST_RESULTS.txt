@@ -1,0 +1,18 @@
+v0.2.0 text initialization source verification
+Base archive: pxt-zumo-rl-main.zip (ab324aa470d26df71cfed54293f3d6f70299e2af)
+Host: Node 24.17.0, NumPy 2.3.5
+
+PASS tests/verify.py — bundled fixture, V6 seed, 10 legacy network sizes,
+exact fixed-point vectors, mocked motor guard, bounds and heap/timing.
+PASS tests/runtime_verify.py — 20 Python/browser NPZ packets, transfer
+protocol in mocks, CRC/reference corruption, memory, timeout, motor disarm.
+PASS tests/verify_text.py — 105 cases from JavaScript NPZ/JSON and independent
+Python packed exporter. Input widths 1,5,6,7,8,10,16; 4/4,8/8,16/16,16/32,32/32.
+Checks float output agreement, vector length/ranges, invalid text and CRC,
+reference corruption, memory rejection, arming gate and independent border stop.
+PASS tests/browser_ui.mjs — DOM/clipboard/download mocks for the converter.
+
+NOT VERIFIED: current MakeCode Maker target compilation and actual simulator,
+real SAMD21 RAM/timing, physical sensors, robot behavior, live GitHub Pages.
+Local graphical Chromium binary was unavailable; JS and host tests were run.
+The historical v0.1 UF2 images are not new paste-initializer binaries.

@@ -1,4 +1,6 @@
 # Motor-disabled diagnostic firmware
+
+> **Historical v0.1 documentation/firmware.** For the new v0.2 paste workflow, see [the repository README](../README.md). Earlier native builds do not validate the new source.
 `Zumo_RL_SAMD21_SelfTest.uf2` is built for **SparkFun SAMD21 Dev Breakout**,
 MakeCode Maker target 0.15.70, from `examples/serial_selftest.ts.txt` and the
 synthetic fixture `rlWeights.ts`. It NEVER calls runMotor or arms the controller.

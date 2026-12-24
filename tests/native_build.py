@@ -19,7 +19,15 @@ zumo.init(128, 64)
 zumo.enableIMU()
 zumo.Initialization(Lightype.DIGITAL)
 let imu = zumo.readIMU(ZumoIMUMode.ACC, ZumoIMUDirection.X)
-let ok = zumo.rlInitialize()
+let ok = zumo.rlInitialize("POLICY_HEX_PLACEHOLDER")
+let width1 = zumo.rlHidden1()
+let width2 = zumo.rlHidden2()
+let floor = zumo.rlReadFloorWhite()
+let obs = [0, 0, 0, 0, 0, -0.1, 0.2, 0.5]
+let vecOK = zumo.rlPredictVector(obs)
+let normOut = zumo.rlOutputNormalized(ZumoMotor.left)
+let vectorDrive = zumo.rlDriveVector(obs)
+zumo.rlStartWeightLoader()
 let n = zumo.rlInputCount()
 let s = zumo.rlStaticBytes()
 let w = zumo.rlScratchBytes()
@@ -71,9 +79,10 @@ def main():
         (d/"pxt.json").write_text(json.dumps(manifest))
         (d/"main.ts").write_text(MAIN)
         run(["node",str(cli),"install"],d)
-        for n,a,b in [(6,8,8),(10,4,4),(10,8,8),(10,16,16),(10,16,32),(10,32,32)]:
+        for n,a,b in [(6,8,8),(8,4,4),(8,16,16),(8,16,32),(10,32,32),(16,32,32)]:
             with contextlib.redirect_stdout(io.StringIO()):
-                policy=export(random_actor(n,a,b),d/"rlWeights.ts","compile only synthetic fixture",True)
+                policy=export(random_actor(n,a,b),d/"rlWeights.ts","compile only synthetic fixture",True,runtime_out=d/"actor.rlw")
+            (d/"main.ts").write_text(MAIN.replace("POLICY_HEX_PLACEHOLDER",(d/"actor.rlw").read_bytes().hex()))
             run(["node",str(cli),"build"],d)
             asm=(d/"built"/"binary.asm").read_text()
             match=re.search(r"total bytes: (\d+) .*? with (\d+) free",asm)
@@ -86,6 +95,6 @@ def main():
     out=dict(target="maker",target_version=version,board="sparkfun-samd21-dev-breakout",flash_capacity_bytes=262144,
              test="native compile/link including actor, guarded motor adapter, QTR calibration, OLED and IMU; synthetic temporary models; no flashing or measured RAM",
              results=results)
-    (ROOT/"docs"/"native-build-results.json").write_text(json.dumps(out,indent=2)+"\n")
+    (ROOT/"docs"/"native-text-build-results.json").write_text(json.dumps(out,indent=2)+"\n")
 
 if __name__=="__main__":main()
