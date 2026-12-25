@@ -1,6 +1,6 @@
 {
     "name": "pxt-samd21-zumo-rl",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "description": "Zumo SAMD21 MakeCode extension with paste-to-initialize fixed-point PPO actor and flexible observation vectors",
     "dependencies": {
         "sparkfun-samd21-dev-breakout": "*"
