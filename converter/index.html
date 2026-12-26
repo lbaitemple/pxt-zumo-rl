@@ -30,11 +30,11 @@
     <textarea id="output" readonly spellcheck="false" placeholder="Your converted hexadecimal policy will appear here."></textarea>
     <div class="actions"><button id="copy" disabled>Copy weights</button><button id="download" class="secondary" disabled>Save text</button></div>
     <p id="copy-status" class="help" role="status"></p>
-    <div class="block-example"><strong>on start</strong><div class="block">RL initialize actor from text <span>paste weights here</span></div></div>
+    <div class="block-example"><strong>on start</strong><div class="block">load RL model <span>paste weights here</span></div></div>
     <p class="help">Paste without quotation marks or line breaks into the block's text field. MakeCode rebuilds the program when the text changes.</p>
   </section>
   </div>
-  <section class="panel workflow"><h2>4. Test in MakeCode</h2><ol><li>Import <code>https://github.com/lbaitemple/pxt-zumo-rl</code> as an extension in MakeCode Maker after the repository update is uploaded.</li><li>In <strong>on start</strong>, initialize from the copied text; check that the block returns true.</li><li>Create a numeric observation array, then use <strong>RL predict from observation array (motors disabled)</strong>.</li><li>Read the left and right actor outputs (−1 to +1). Use manual sensor vectors in the simulator; real movement requires verified hardware and a guarded controller.</li></ol><p class="help">The converter validates quantization on 4,096 sample vectors when the original floating-point parameters are available. This does not establish a winning rate or hardware compatibility.</p></section>
+  <section class="panel workflow"><h2>4. Test in MakeCode</h2><ol><li>Import <code>https://github.com/lbaitemple/pxt-zumo-rl</code> as an extension in MakeCode Maker after the repository update is uploaded.</li><li>In <strong>on start</strong>, use <strong>load RL model</strong> with the copied text; check that <strong>RL model is ready</strong> is true.</li><li>Create a numeric observation array, then use <strong>run RL model on inputs</strong>.</li><li>Read <strong>RL output</strong> left and right (−100 to 100). Use manual sensor vectors in the simulator; real movement requires verified hardware and a guarded controller.</li></ol><p class="help">The converter validates quantization on 4,096 sample vectors when the original floating-point parameters are available. This does not establish a winning rate or hardware compatibility.</p></section>
 </main>
 <footer><a href="../loader/">Previous USB–UART loader</a> · <a href="../docs/RL_DEPLOYMENT.md">Deployment reference</a></footer>
 <script type="module" src="app.js"></script>

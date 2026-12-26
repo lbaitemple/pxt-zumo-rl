@@ -21,7 +21,7 @@ is not exposed to the MakeCode serial API. Use a **3.3 V TTL USB-UART adapter**:
 Unzip and upload the files to a new test branch in your existing repository.
 Do not overwrite main until physical diagnostics pass. In MakeCode Maker,
 import the extension from that branch and select SparkFun SAMD21 Dev Breakout.
-Add **Zumo > Reinforcement Learning > RL start USB-UART weight loader** to
+Add **Zumo > RL Advanced > RL start USB-UART weight loader** to
 On Start. For diagnostic-only firmware, use examples/runtime_loader.ts.txt as
 your project's JavaScript. An equivalent compiled diagnostic UF2 is included
 in firmware/ if present; it contains no call to rlArm or rlDriveStep.

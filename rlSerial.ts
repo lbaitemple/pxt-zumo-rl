@@ -90,7 +90,7 @@ namespace zumo {
     }
     /** USB-to-UART serial loader. Only the local MakeCode program can arm the motors. */
     //% blockId=zumo_rl_serial_loader block="RL start USB-UART weight loader"
-    //% subcategory="Reinforcement Learning" weight=101
+    //% subcategory="RL Advanced" group="USB loader" weight=101
     export function rlStartWeightLoader(): void {
         if (loaderStarted) return;
         loaderStarted = true;
@@ -99,6 +99,6 @@ namespace zumo {
         control.runInParallel(service);
     }
     //% blockId=zumo_rl_loaded_ram block="RL model loaded from serial"
-    //% subcategory="Reinforcement Learning" weight=83
+    //% subcategory="RL Advanced" group="USB loader" weight=83
     export function rlRuntimeModelLoaded(): boolean { return zumoRLCore.isRuntimeLoaded(); }
 }

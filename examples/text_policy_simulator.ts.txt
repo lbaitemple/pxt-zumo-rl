@@ -1,16 +1,13 @@
-// MakeCode Maker + SparkFun SAMD21 Dev Breakout.
-// Import pxt-zumo-rl v0.2.0 first. Example NEVER commands motors.
+// MakeCode Maker + SparkFun SAMD21 Dev Breakout. Example NEVER commands motors.
 // Generate the 8-input demo at converter/, then replace the placeholder text.
-let ready = zumo.rlInitialize("PASTE_FULL_HEX_POLICY_TEXT_HERE")
-let observation = [0, 0, 0, 0, 0, -0.3, 0.2, 0.7]
-let left = 0
-let right = 0
+zumo.rlLoadModel("PASTE_FULL_HEX_POLICY_TEXT_HERE")
+let inputs = [0, 0, 0, 0, 0, -0.3, 0.2, 0.7]
+console.log("RL status: " + zumo.rlStatus())
 forever(function () {
-    if (ready && zumo.rlPredictVector(observation)) {
-        left = zumo.rlOutputNormalized(ZumoMotor.left)
-        right = zumo.rlOutputNormalized(ZumoMotor.right)
-        console.logValue("left", left)
-        console.logValue("right", right)
+    if (zumo.rlIsReady()) {
+        zumo.rlRunModel(inputs)
+        console.logValue("left", zumo.rlOutput(ZumoMotor.left))
+        console.logValue("right", zumo.rlOutput(ZumoMotor.right))
     }
     pause(100)
 })

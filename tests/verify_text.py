@@ -66,6 +66,48 @@ assert.equal(zumo.rlDriveVector([0,0,0,0,0,-.5,.5,.7]),false);
 assert.equal(zumo.rlFault(),ZumoRLFault.Border);
 assert.equal(zumo.rlIsArmed(),false);
 assert.equal(motorWrites.at(-1)[1],0);
+// Simple statement blocks: same checks, readable status, no motion before drive.
+motorWrites=[];sensor[4]=900;
+zumo.rlLoadModel("not hex");
+assert.equal(zumo.rlIsReady(),false);
+assert.equal(zumo.rlStatus(),"model failed to load");
+zumo.rlStartDriving(25);assert.equal(zumo.rlIsArmed(),false);
+zumo.rlLoadModel(c.text);
+assert.equal(zumo.rlIsReady(),true);assert.equal(zumo.rlStatus(),"ready");
+zumo.rlRunModel(c.obs);
+assert.ok(Math.abs(zumo.rlOutput(ZumoMotor.left)-100*c.expected[0])<=1);
+zumo.rlRunModel([0]);
+assert.equal(zumo.rlStatus(),"wrong input count");assert.equal(zumo.rlOutput(ZumoMotor.left),0);
+zumo.rlRunModel([0,0,0,0,0,2,0,0]);assert.equal(zumo.rlStatus(),"input out of range");
+let clock=timeMs;zumo.rlStartDriving(25);
+assert.equal(zumo.rlStatus(),"model may not drive");
+assert.equal(timeMs,clock); // a model that may not drive skips the stress test
+assert.ok(motorWrites.every(v=>v[1]===0));
+zumo.rlLoadModel(armedText);
+const good=[0,0,0,0,0,-.5,.5,.7];
+zumo.rlDrive(good);assert.ok(motorWrites.every(v=>v[1]===0)); // not started
+for (const bad of [0,-5,101,NaN]) { zumo.rlStartDriving(bad);assert.equal(zumo.rlIsArmed(),false); }
+zumo.rlSetUpFloor(true);
+free=3000;zumo.rlStartDriving(10);
+assert.equal(zumo.rlIsArmed(),false);assert.equal(zumo.rlStatus(),"not enough memory");
+free=16384;microsDelta=60000;zumo.rlStartDriving(10);
+assert.equal(zumo.rlIsArmed(),false);assert.equal(zumo.rlStatus(),"model too slow");
+microsDelta=20;calibration=false;zumo.rlStartDriving(10);
+assert.equal(zumo.rlIsArmed(),false);assert.equal(zumo.rlStatus(),"calibrate floor first");
+calibration=true;button=true;zumo.rlStartDriving(10);
+assert.equal(zumo.rlIsArmed(),false);assert.equal(zumo.rlStatus(),"stop button");
+button=false;zumo.rlStartDriving(10);
+assert.equal(zumo.rlIsArmed(),true);assert.equal(zumo.rlStatus(),"driving");
+assert.ok(motorWrites.every(v=>v[1]===0)); // starting alone never moves
+zumo.rlStartDriving(100); // ignored while driving: keeps the 10 percent cap
+zumo.rlDrive(good);
+assert.ok(motorWrites.some(v=>v[1]!==0));assert.ok(motorWrites.every(v=>Math.abs(v[1])<=10));
+zumo.rlStop();assert.equal(zumo.rlStatus(),"stopped");assert.equal(motorWrites.at(-1)[1],0);
+zumo.rlStartDriving(10);sensor[4]=0;zumo.rlDrive(good);
+assert.equal(zumo.rlStatus(),"white border");assert.equal(zumo.rlIsArmed(),false);
+sensor[4]=900;zumo.rlStartDriving(10);timeMs+=300;zumo.rlDrive(good);
+assert.equal(zumo.rlStatus(),"RL drive too late");assert.equal(motorWrites.at(-1)[1],0);
+console.log("PASS: simple blocks (load, run, status, set up floor, start, drive, stop).");
 console.log("PASS: paste initialization, vector inference, ranges, malformed data, CRC, exact self-tests, heap rejection and guarded 8-input drive.");
 """
 def main():

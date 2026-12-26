@@ -33,7 +33,7 @@ CRC and embedded vectors detect accidental corruption and compatibility issues, 
 
 ## Sensor integration
 
-The new 7/8-input profile assumes a calibrated five-sensor digital QTR array. Use the existing calibration block; sweep all five sensors over known black and white surfaces during calibration. Set the **RL floor** polarity and reverse-order option according to actual measurements. `rlReadFloorWhite()` yields [far left, left, center, right, far right], white=1, black=0. This helper returns an empty list if invalid; never continue driving on that result.
+The new 7/8-input profile assumes a calibrated five-sensor digital QTR array. Use the existing calibration block; sweep all five sensors over known black and white surfaces during calibration. Use **set up RL floor** to set the polarity and left/right order according to actual measurements. `rlReadFloorWhite()` yields [far left, left, center, right, far right], white=1, black=0. This helper returns an empty list if invalid; never continue driving on that result.
 
 Read physical IMU X and Y using the existing IMU block after enabling the IMU. The current LSM303 implementation calculates acceleration in m/s²; verify this and the axes on your particular board. Choose a measured zero-offset and a positive scale Amax (for example, 19.62 m/s² for a **proposed** ±2g clipping range). Compute `clamp((raw - offset)/Amax, -1, 1)`. If removing gravity, filtering, or tracking peak impacts, apply the same procedure in the training simulator and robot. A single acceleration sample can indicate an impact, but cannot reliably locate an opponent before collision.
 

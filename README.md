@@ -41,25 +41,37 @@ No USB, upload server, online service or manual editing of `rlWeights.ts` is req
 2. Select **SparkFun SAMD21 Dev Breakout**.
 3. Open **Extensions** (under Advanced or the gear menu, depending on the editor).
 4. Search for `https://github.com/lbaitemple/pxt-zumo-rl` and import the updated extension. If already installed, update/remove and re-add it so you get v0.2.0.
-5. Open the **Zumo → Reinforcement Learning** block category.
+5. Open the **Zumo → Reinforcement Learning** block category. It holds the ten blocks most projects need:
+
+| Group | Block | What it does |
+|---|---|---|
+| Model | **load RL model** | Loads the text from the converter. |
+| Model | **RL model is ready** | True when the model loaded and passed its self-test. |
+| Model | **RL status** | Short text: `ready`, `driving`, or why something stopped. |
+| Predict | **run RL model on inputs** | Runs the model. Never moves the motors. |
+| Predict | **RL output left/right** | Last model output, −100 to 100. |
+| Predict | **RL floor sensors** | Five calibrated readings, 0 black to 1 white. |
+| Drive | **set up RL floor** | Sensor polarity. Press **+** for left/right order and border level. |
+| Drive | **start RL driving at max speed** | Runs every safety check, then allows driving. |
+| Drive | **RL drive with inputs** | Runs the model and drives the motors once. |
+| Drive | **stop RL driving** | Stops the motors. |
+
+The original blocks are in **Zumo → RL Advanced**: true/false versions of each check, the 6- and 10-input drive blocks, model size, memory, timing and the USB loader. Existing programs keep working.
 
 To edit the extension source itself, use **Import → Import URL** with the same repository URL. You do not need to edit the source to swap weights.
 
 ## 4. Initialize in **on start**
 
-Drag an **if** block into **on start**, and place **RL initialize actor from text** in its condition. Paste the text from the converter into its text input. The initialization reports true only if the model passes decoding, architecture, checksum, accumulator and eight embedded reference-vector checks.
+Drag **load RL model** into **on start** and paste the text from the converter into it. The model is ready only if it passes decoding, architecture, checksum, accumulator and eight embedded reference-vector checks.
 
 ```text
 on start
-    if RL initialize actor from text [PASTE COPIED TEXT HERE]
-        set ready to true
-    else
-        set ready to false
+    load RL model [PASTE COPIED TEXT HERE]
 ```
 
 The text contains input count, hidden widths, layer scalings, weights, biases, eight self-test vectors and drive permission. The actor detects all dimensions automatically. No array of weight constants is needed.
 
-The block returns a Boolean; store it or use it in a condition. A blank text input preserves the original behavior (verify the active actor, which is initially the bundled motor-disabled compiled fixture). An invalid nonempty string disables verification and motor arming. Do not ignore the result.
+Use **RL model is ready** to check the result, or show **RL status** on the OLED or console. A blank text input loads the bundled test model, which cannot drive the motors. An invalid text disables prediction and driving, and **RL status** reads `model failed to load`.
 
 When you paste a new policy, MakeCode treats it as a program change and normally rebuilds/restarts the simulator (run/reset it manually if your editor does not automatically restart). A new hardware download is necessary to deploy the new text to a real robot.
 
@@ -84,21 +96,21 @@ For the 7-input variant simply omit the final ultrasonic channel. Existing 6- an
 
 In the simulator, use a manually constructed array (for example `[0,0,0,0,0,-0.3,0.2,0.7]`) while testing inference. This does not simulate physical motion, floor optics, collisions or ultrasound. Use the Zumo Training Lab/MuJoCo for robotics physics and policy validation.
 
-On a real Zumo, after digital QTR calibration and **RL floor** configuration, **RL read five normalized floor sensors** returns the five separate values in configured left-to-right order. It returns an empty list on invalid calibration. Use the existing IMU X/Y reads and ultrasonic distance block, normalize them, and add to the end of the floor array. See [sensor integration details](docs/TEXT_INITIALIZATION.md#sensor-integration) for scaling, orientation, timing and important pin conflicts.
+On a real Zumo, after digital QTR calibration and **set up RL floor**, **RL floor sensors** returns the five separate values in configured left-to-right order. It returns an empty list on invalid calibration. Use the existing IMU X/Y reads and ultrasonic distance block, normalize them, and add to the end of the floor array. See [sensor integration details](docs/TEXT_INITIALIZATION.md#sensor-integration) for scaling, orientation, timing and important pin conflicts.
 
 ## 6. Run inference and read motor outputs
 
 ```text
 forever
-    if ready
-        set observation to [0, 0, 0, 0, 0, -0.3, 0.2, 0.7]
-        if RL predict from observation array [observation] (motors disabled)
-            set left to RL actor output for [left] (-1 to 1)
-            set right to RL actor output for [right] (-1 to 1)
-        pause 100 ms
+    if RL model is ready
+        set inputs to [0, 0, 0, 0, 0, -0.3, 0.2, 0.7]
+        run RL model on inputs [inputs]
+        set left to RL output [left]
+        set right to RL output [right]
+    pause 100 ms
 ```
 
-This does not move either motor. Print or inspect the output variables in MakeCode's simulator debugger if available. The existing percent-output block returns −100..100 instead. The new vector predictor rejects invalid lengths, non-finite/out-of-range values, and resets outputs to zero on invalid observations.
+This does not move either motor. Outputs range from −100 to 100. A list with the wrong length, or a non-finite or out-of-range value, resets the outputs to zero and **RL status** says why.
 
 A minimal MakeCode JavaScript equivalent (optional) is in [examples/text_policy_simulator.ts.txt](examples/text_policy_simulator.ts.txt). Students do not need JavaScript for the blocks workflow.
 
@@ -108,11 +120,22 @@ A minimal MakeCode JavaScript equivalent (optional) is in [examples/text_policy_
 2. In the converter, explicitly allow guarded motor arming only for a real, independently validated trained policy. Recopy its text. Synthetic demo files must not drive.
 3. Download the updated MakeCode program to the SAMD21 using the board's supported MakeCode/UF2 workflow. Keep motor power disconnected and tracks raised during diagnostic tests.
 4. Check initialization, calibrate all five QTR sensors and confirm physical polarity/order. Verify IMU units/orientation and ultrasound wiring/range/timeout.
-5. Run **RL motor-disabled stress test** (500 inferences). The controller checks managed heap and inference timing. Configure a low maximum motor speed and a safe white-boundary threshold.
-6. Use the explicit local **RL arm guarded motor controller** block only when all checks pass; it does not move the motors. Then supply a fresh vector to **RL guarded drive from observation array** at every control step. It independently checks the five floor sensors, stop button and a 250 ms timeout; requests are capped (25% default).
-7. On any false result, disarm/stop. Use a contained test arena and a physical power cutoff. The software watchdog is cooperative and not a hardware safety system. The white-boundary guard stops and disarms rather than letting the policy learn to reverse across the edge.
+5. In **on start**, calibrate the sensors, then use **set up RL floor** and **load RL model**.
+6. Use **start RL driving at max speed** (begin at 25% or lower). It runs the 500-inference stress test once per loaded model with the motors off, so the first start takes longer, then checks memory, timing, calibration, border and stop button. It does not move the motors itself. Trigger it with a deliberate action such as an IR remote button, not directly in **on start**. The Zumo push button is the stop button: if you also start with it, wait until it is released first.
+   Then supply fresh readings to **RL drive with inputs** at every control step:
 
-The 6/10-input guarded drive blocks remain available. Avoid calling unguarded motor blocks from an inference-only example.
+   ```text
+   forever
+       set inputs to RL floor sensors
+       add your other normalized sensor values to inputs
+       RL drive with inputs [inputs]
+       pause 100 ms
+   ```
+
+   Each step independently checks the five floor sensors, the stop button and a 250 ms timeout. If any check fails the robot stops, stays stopped until started again, and **RL status** gives the reason.
+7. Use a contained test arena and a physical power cutoff. The software watchdog is cooperative and not a hardware safety system. The white-boundary guard stops and disarms rather than letting the policy learn to reverse across the edge.
+
+The 6/10-input guarded drive blocks remain available in **RL Advanced**. Avoid calling unguarded motor blocks from an inference-only example.
 
 ## 8. Publish this update and enable GitHub Pages
 
@@ -145,11 +168,11 @@ Open http://localhost:8000/converter/. On Windows PowerShell, `py -m http.server
 | Symptom | What to check |
 |---|---|
 | File rejected | Use the PPO actor's W0/b0/W1/b1/W2/b2 export. Each W is input-major; don't use a critic or arbitrary PyTorch checkpoint. |
-| Initialization false | Paste the full single-line text; check architecture/CRC; try a smaller model if memory is limited. Reinstall/update extension if the block lacks a text field. |
-| No inference or outputs zero | Check initialization and vector predictor results, input count, order and signed ranges. |
-| Board not armed | Demo/unchecked converter permission intentionally prevents arming. Check floor calibration, heap and stress, stop button, and boundary. |
-| Robot stops at white border | Intended independent safety behavior. Disarm, reposition safely and re-arm explicitly only after checks. |
-| Simulator doesn't move | This workflow tests actor math with manual observations; a physics-backed Zumo simulator is not included. |
+| `model failed to load` | Paste the full single-line text; check architecture/CRC; try a smaller model if memory is limited. Reinstall/update extension if the block lacks a text field. |
+| No inference or outputs zero | Check **RL status**, then the input count, order and signed ranges. |
+| Robot will not start | Read **RL status**. Demo/unchecked converter permission intentionally prevents arming. Check floor calibration, heap and stress, stop button, and boundary. |
+| Robot stops at white border | Intended independent safety behavior. Reposition safely, then use **start RL driving** again. |
+| Simulator doesn't move, or `needs real robot` | Driving needs the real board's memory check. This workflow tests actor math with manual observations; a physics-backed Zumo simulator is not included. |
 | Browser clipboard blocked | Select the output box and use Cmd+C/Ctrl+C, or download the text file. |
 
 ## 10. Format and validation

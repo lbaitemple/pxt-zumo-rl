@@ -49,13 +49,101 @@ namespace zumo {
     // Preallocated once when RL controller is used. Five calibrated QTR channels.
     const rlFloor = [0, 0, 0, 0, 0];
 
+    // ---- Simple blocks: the "Reinforcement Learning" toolbox section ----
+    // Statement versions of the checked functions below. They run the same
+    // checks; read rlStatus() to see why something did not work. The original
+    // true/false blocks are in "RL Advanced".
+
+    /**
+     * Load a trained model from the text made by the Weight Converter.
+     * Leave the text empty to use the built-in test model, which cannot drive.
+     */
+    //% blockId=zumo_rl_load block="load RL model $weights"
+    //% subcategory="Reinforcement Learning" group="Model" weight=100
+    export function rlLoadModel(weights: string): void { rlInitialize(weights); }
+
+    /** True when a model has loaded and passed its self-test. */
+    //% blockId=zumo_rl_ready block="RL model is ready"
+    //% subcategory="Reinforcement Learning" group="Model" weight=99
+    export function rlIsReady(): boolean { return rlVerified; }
+
+    /** What the RL controller is doing, or why it stopped. */
+    //% blockId=zumo_rl_status block="RL status"
+    //% subcategory="Reinforcement Learning" group="Model" weight=98
+    export function rlStatus(): string {
+        if (rlArmedState) return "driving";
+        // Each message fits one 21-character line of the OLED.
+        switch (rlFaultState) {
+            case ZumoRLFault.None: return rlVerified ? "ready" : "no model loaded";
+            case ZumoRLFault.BadModel: return "model failed to load";
+            case ZumoRLFault.Disabled: return "model may not drive";
+            case ZumoRLFault.Calibration: return "calibrate floor first";
+            case ZumoRLFault.Observation: return "input out of range";
+            case ZumoRLFault.Border: return "white border";
+            case ZumoRLFault.Button: return "stop button";
+            case ZumoRLFault.Timeout: return "RL drive too late";
+            case ZumoRLFault.InputCount: return "wrong input count";
+            case ZumoRLFault.Stopped: return "stopped";
+            // The simulator has no heap statistics, so the driving check cannot pass.
+            case ZumoRLFault.Memory: return rlHeapFree < 0 ? "needs real robot" : "not enough memory";
+            case ZumoRLFault.Timing: return "model too slow";
+        }
+        return "unknown";
+    }
+
+    /** Run the model on a list of inputs, in training order. Never moves the motors. */
+    //% blockId=zumo_rl_run block="run RL model on inputs $inputs"
+    //% subcategory="Reinforcement Learning" group="Predict" weight=89
+    export function rlRunModel(inputs: number[]): void { rlPredictVector(inputs); }
+
+    /**
+     * Describe the floor sensors. Use after calibrating them.
+     * @param whiteReadsLow true when white gives a lower reading than black
+     * @param reverseOrder true when the sensors are wired right to left
+     * @param border stop when any sensor sees at least this much white, in percent, eg: 65
+     */
+    //% blockId=zumo_rl_floor_setup block="set up RL floor: white reads low $whiteReadsLow||reversed $reverseOrder border at $border \\%"
+    //% whiteReadsLow.shadow=toggleYesNo whiteReadsLow.defl=true
+    //% reverseOrder.shadow=toggleYesNo border.min=30 border.max=95
+    //% expandableArgumentMode="toggle" inlineInputMode=inline
+    //% subcategory="Reinforcement Learning" group="Drive" weight=80
+    export function rlSetUpFloor(whiteReadsLow: boolean, reverseOrder: boolean = false, border: number = 65): void {
+        rlConfigureFloor(whiteReadsLow, reverseOrder, border);
+    }
+
+    /**
+     * Check everything, then allow "RL drive" to move the robot. The first
+     * start after loading a model takes longer: it runs the 500-step stress
+     * test with the motors off. Does nothing if already driving.
+     * @param maxSpeed top motor speed in percent, eg: 25
+     */
+    //% blockId=zumo_rl_start block="start RL driving at max speed $maxSpeed \\%"
+    //% maxSpeed.min=1 maxSpeed.max=100 maxSpeed.defl=25
+    //% subcategory="Reinforcement Learning" group="Drive" weight=79
+    export function rlStartDriving(maxSpeed: number): void {
+        if (rlArmedState || !rlSetMaxMotorSpeed(maxSpeed)) return;
+        // Models that may not drive skip the test; rlArm reports the reason.
+        if (rlVerified && zumoRLCore.canDrive() && !rlStressPassed && !rlStressTest(500)) return;
+        rlArm();
+    }
+
+    /**
+     * Run the model and drive the motors once. Repeat at least every 250 ms.
+     * Does nothing until "start RL driving" succeeds, or after a safety stop.
+     */
+    //% blockId=zumo_rl_drive block="RL drive with inputs $inputs"
+    //% subcategory="Reinforcement Learning" group="Drive" weight=78
+    export function rlDrive(inputs: number[]): void { rlDriveVector(inputs); }
+
+    // ---- Checked functions: the "RL Advanced" toolbox section ----
+
     /**
      * Inference self-test. This block NEVER commands either motor.
      * Keep motors disabled/lift wheel tracks when testing new firmware.
      */
     //% blockId=zumo_rl_selftest block="RL initialize actor from text $weights"
     //% weights.defl=""
-    //% subcategory="Reinforcement Learning" weight=100
+    //% subcategory="RL Advanced" group="Setup" weight=100
     export function rlInitialize(weights: string = ""): boolean {
         if (rlArmedState || rlBusy || rlUploadPending) return false;
         rlBusy = true;
@@ -109,19 +197,19 @@ namespace zumo {
     }
 
     //% blockId=zumo_rl_inputs block="RL actor input count"
-    //% subcategory="Reinforcement Learning" weight=85
+    //% subcategory="RL Advanced" group="Model size" weight=85
     export function rlInputCount(): number { return zumoRLCore.inputs(); }
 
     //% blockId=zumo_rl_payload block="RL packed static payload bytes"
-    //% subcategory="Reinforcement Learning" weight=70
+    //% subcategory="RL Advanced" group="Model size" weight=70
     export function rlStaticBytes(): number { return zumoRLCore.staticBytes(); }
 
     //% blockId=zumo_rl_scratch block="RL activation buffer bytes"
-    //% subcategory="Reinforcement Learning" weight=69
+    //% subcategory="RL Advanced" group="Model size" weight=69
     export function rlScratchBytes(): number { return zumoRLCore.scratchBytes(); }
 
     //% blockId=zumo_rl_time block="RL last inference time (microseconds)"
-    //% subcategory="Reinforcement Learning" weight=68
+    //% subcategory="RL Advanced" group="Memory and timing" weight=68
     export function rlInferenceMicros(): number { return zumoRLCore.inferenceUs(); }
 
     /** Snapshot managed heap AFTER a collection, only while disarmed. */
@@ -143,30 +231,30 @@ namespace zumo {
     }
 
     //% blockId=zumo_rl_ram block="RL board RAM size (bytes)"
-    //% subcategory="Reinforcement Learning" weight=67
+    //% subcategory="RL Advanced" group="Memory and timing" weight=67
     export function rlBoardRAMBytes(): number { return control.ramSize(); }
 
     //% blockId=zumo_rl_heap_check block="RL check heap headroom (disarmed)"
-    //% subcategory="Reinforcement Learning" weight=66
+    //% subcategory="RL Advanced" group="Memory and timing" weight=66
     export function rlCheckMemory(): boolean {
         if (rlArmedState || rlBusy) return false;
         return probeMemory();
     }
 
     //% blockId=zumo_rl_heap_free block="RL last free managed heap (bytes)"
-    //% subcategory="Reinforcement Learning" weight=65
+    //% subcategory="RL Advanced" group="Memory and timing" weight=65
     export function rlFreeHeapBytes(): number { return rlHeapFree; }
 
     //% blockId=zumo_rl_heap_largest block="RL largest free heap block (bytes)"
-    //% subcategory="Reinforcement Learning" weight=64
+    //% subcategory="RL Advanced" group="Memory and timing" weight=64
     export function rlLargestHeapBlockBytes(): number { return rlHeapLargest; }
 
     //% blockId=zumo_rl_heap_min block="RL GC minimum observed free heap (bytes)"
-    //% subcategory="Reinforcement Learning" weight=63
+    //% subcategory="RL Advanced" group="Memory and timing" weight=63
     export function rlMinObservedHeapBytes(): number { return rlHeapMinimumObserved; }
 
     //% blockId=zumo_rl_worst_time block="RL stress test worst inference (microseconds)"
-    //% subcategory="Reinforcement Learning" weight=62
+    //% subcategory="RL Advanced" group="Memory and timing" weight=62
     export function rlWorstInferenceMicros(): number { return rlMaxInferenceUs; }
 
     /**
@@ -175,7 +263,7 @@ namespace zumo {
      */
     //% blockId=zumo_rl_stress block="RL motor-disabled stress test $repeats inferences"
     //% repeats.defl=500 repeats.min=100 repeats.max=5000
-    //% subcategory="Reinforcement Learning" weight=99
+    //% subcategory="RL Advanced" group="Setup" weight=99
     export function rlStressTest(repeats: number): boolean {
         if (!rlVerified || rlArmedState || rlBusy ||
             !(repeats >= 100 && repeats <= 5000)) return false;
@@ -212,7 +300,7 @@ namespace zumo {
     /** Set a zero-based normalized observation for inference-only experiments. */
     //% blockId=zumo_rl_set_obs block="RL set observation index $index to $value"
     //% index.min=0 index.max=15 value.min=-1 value.max=1
-    //% subcategory="Reinforcement Learning" weight=82
+    //% subcategory="RL Advanced" group="Predict" weight=82
     export function rlSetObservation(index: number, value: number): boolean {
         if (!rlVerified || rlArmedState || rlBusy) return false;
         return zumoRLCore.setNormalized(index, value);
@@ -220,15 +308,15 @@ namespace zumo {
 
     /** Run a forward pass without motor commands. */
     //% blockId=zumo_rl_predict block="RL predict (motors disabled)"
-    //% subcategory="Reinforcement Learning" weight=81
+    //% subcategory="RL Advanced" group="Predict" weight=81
     export function rlPredict(): boolean {
         if (!rlVerified || rlArmedState || rlBusy) return false;
         return zumoRLCore.predict();
     }
 
     /** Read last actor output as percent, before the hardware speed cap. */
-    //% blockId=zumo_rl_output block="RL actor output for %motor (percent)"
-    //% subcategory="Reinforcement Learning" weight=80
+    //% blockId=zumo_rl_output block="RL output %motor (-100 to 100)"
+    //% subcategory="Reinforcement Learning" group="Predict" weight=88
     export function rlOutput(motor: ZumoMotor): number {
         if (motor != ZumoMotor.left && motor != ZumoMotor.right) return 0;
         if (!rlVerified) return 0;
@@ -236,17 +324,17 @@ namespace zumo {
     }
 
     //% blockId=zumo_rl_output_normalized block="RL actor output for %motor (-1 to 1)"
-    //% subcategory="Reinforcement Learning" weight=79
+    //% subcategory="RL Advanced" group="Predict" weight=79
     export function rlOutputNormalized(motor: ZumoMotor): number {
         return rlOutput(motor) / 100;
     }
 
     //% blockId=zumo_rl_hidden1 block="RL first hidden layer size"
-    //% subcategory="Reinforcement Learning" weight=78
+    //% subcategory="RL Advanced" group="Model size" weight=78
     export function rlHidden1(): number { return zumoRLCore.hidden1(); }
 
     //% blockId=zumo_rl_hidden2 block="RL second hidden layer size"
-    //% subcategory="Reinforcement Learning" weight=77
+    //% subcategory="RL Advanced" group="Model size" weight=77
     export function rlHidden2(): number { return zumoRLCore.hidden2(); }
 
     function setVector(values: number[]): boolean {
@@ -259,7 +347,7 @@ namespace zumo {
 
     /** Supply the full observation in training order; outputs are not sent to motors. */
     //% blockId=zumo_rl_predict_vector block="RL predict from observation array $values (motors disabled)"
-    //% subcategory="Reinforcement Learning" weight=93
+    //% subcategory="RL Advanced" group="Predict" weight=93
     export function rlPredictVector(values: number[]): boolean {
         if (!rlVerified || rlArmedState || rlBusy || rlUploadPending) return false;
         if (!values || values.length != zumoRLCore.inputs()) {
@@ -279,8 +367,8 @@ namespace zumo {
     /** Read the five calibrated reflectance values left-to-right, 0 black, 1 white.
      * Returns an empty array on failure; do not substitute fake readings.
      */
-    //% blockId=zumo_rl_floor_vector block="RL read five normalized floor sensors"
-    //% subcategory="Reinforcement Learning" weight=76
+    //% blockId=zumo_rl_floor_vector block="RL floor sensors (0 black to 1 white)"
+    //% subcategory="Reinforcement Learning" group="Predict" weight=87
     export function rlReadFloorWhite(): number[] {
         if (!rlConfigured || rlBusy || rlUploadPending) return [];
         rlBusy = true;
@@ -297,7 +385,7 @@ namespace zumo {
     /** Configure sensor polarity and physical orientation AFTER QTR calibration. */
     //% blockId=zumo_rl_floor_config block="RL floor: white reads low $whiteReadsLow | reverse left/right $reverseOrder | border threshold $threshold percent"
     //% whiteReadsLow.defl=true reverseOrder.defl=false threshold.defl=65 threshold.min=30 threshold.max=95
-    //% subcategory="Reinforcement Learning" weight=97
+    //% subcategory="RL Advanced" group="Setup" weight=97
     export function rlConfigureFloor(whiteReadsLow: boolean, reverseOrder: boolean, threshold: number): boolean {
         if (rlArmedState || rlBusy || !(threshold >= 30 && threshold <= 95)) return false;
         rlWhiteLow = whiteReadsLow;
@@ -310,7 +398,7 @@ namespace zumo {
     /** Limit hardware motor requests. Default 25%; increase only after safe tests. */
     //% blockId=zumo_rl_max_motor block="RL maximum motor speed $percent percent"
     //% percent.min=1 percent.max=100 percent.defl=25
-    //% subcategory="Reinforcement Learning" weight=96
+    //% subcategory="RL Advanced" group="Setup" weight=96
     export function rlSetMaxMotorSpeed(percent: number): boolean {
         if (rlArmedState || rlBusy || !(percent >= 1 && percent <= 100)) return false;
         rlMaxPercent = Math.floor(percent);
@@ -361,7 +449,7 @@ namespace zumo {
 
     /** Arm only an explicitly drive-enabled checkpoint; does not start motors. */
     //% blockId=zumo_rl_arm block="RL arm guarded motor controller"
-    //% subcategory="Reinforcement Learning" weight=94
+    //% subcategory="RL Advanced" group="Drive" weight=94
     export function rlArm(): boolean {
         if (rlArmedState || rlBusy || rlUploadPending) return false;
         if (!zumoRLCore.canDrive()) { rlFaultState = ZumoRLFault.Disabled; return false; }
@@ -449,7 +537,7 @@ namespace zumo {
      * button, timeout and capped motor safety checks still apply.
      */
     //% blockId=zumo_rl_drive_vector block="RL guarded drive from observation array $values"
-    //% subcategory="Reinforcement Learning" weight=90
+    //% subcategory="RL Advanced" group="Drive" weight=90
     export function rlDriveVector(values: number[]): boolean {
         if (!rlArmedState || rlBusy || rlUploadPending) return false;
         if (control.millis() - rlLastStep > 250) { stopWithFault(ZumoRLFault.Timeout); return false; }
@@ -475,32 +563,32 @@ namespace zumo {
 
     /** Six-input policy: fresh normalized proximity L/F/R; 0 = none, 1 = near. */
     //% blockId=zumo_rl_step6 block="RL drive 6 inputs | proximity L $left F $front R $right"
-    //% subcategory="Reinforcement Learning" weight=92
+    //% subcategory="RL Advanced" group="Drive" weight=92
     export function rlDriveStep6(left: number, front: number, right: number): boolean {
         return drive(6, left, front, right, 0, 0);
     }
 
     /** Ten-input policy adds normalized signed track speed; previous commands are automatic. */
     //% blockId=zumo_rl_step10 block="RL drive 10 inputs | proximity L $left F $front R $right | track speed L $trackLeft R $trackRight"
-    //% subcategory="Reinforcement Learning" weight=91
+    //% subcategory="RL Advanced" group="Drive" weight=91
     export function rlDriveStep10(left: number, front: number, right: number,
         trackLeft: number, trackRight: number): boolean {
         return drive(10, left, front, right, trackLeft, trackRight);
     }
 
-    //% blockId=zumo_rl_stop block="RL stop and disarm"
-    //% subcategory="Reinforcement Learning" weight=95
+    //% blockId=zumo_rl_stop block="stop RL driving"
+    //% subcategory="Reinforcement Learning" group="Drive" weight=77
     export function rlStop(): void { stopWithFault(ZumoRLFault.Stopped); }
 
     //% blockId=zumo_rl_armed block="RL is armed"
-    //% subcategory="Reinforcement Learning" weight=89
+    //% subcategory="RL Advanced" group="Drive" weight=89
     export function rlIsArmed(): boolean { return rlArmedState; }
 
     //% blockId=zumo_rl_fault block="RL last fault code"
-    //% subcategory="Reinforcement Learning" weight=88
+    //% subcategory="RL Advanced" group="Drive" weight=88
     export function rlFault(): ZumoRLFault { return rlFaultState; }
 
     //% blockId=zumo_rl_drive_enabled block="RL checkpoint allows motor arming"
-    //% subcategory="Reinforcement Learning" weight=84
+    //% subcategory="RL Advanced" group="Drive" weight=84
     export function rlDriveEnabled(): boolean { return zumoRLCore.canDrive(); }
 }
